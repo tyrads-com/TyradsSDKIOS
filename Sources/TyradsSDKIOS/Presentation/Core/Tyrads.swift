@@ -47,6 +47,7 @@ public final class Tyrads {
     public var launchMode: TyradsLaunchMode?
     public var newUser: Bool = false
 
+    public private(set) var isAccessBlocked: Bool = false
     /// Session state, proxied to `TyradsSessionStore` (single source of truth).
     public var publisherUserID: String {
         get { session.publisherUserID }
@@ -122,6 +123,7 @@ public final class Tyrads {
 //        }()
 //        
         isInitCalled = true
+        isAccessBlocked = false
         continuationLock.withLock {
             _initializationCompleted = false
             _isLoginSuccessful = false
@@ -200,8 +202,10 @@ public final class Tyrads {
 
             // Apply UI-facing state on the main actor: these properties are read
             // by SwiftUI/UIKit on the main thread, so writing them off-main races
-            // on their reference counts.
+            // on their reference counts. isAccessBlocked is set here too since
+            // WebViewController reads it on the main thread.
             await MainActor.run {
+                isAccessBlocked = result.accessBlocked
                 newUser = result.newRegisteredUser
                 colorMain = UIColor(hex: result.mainColorHex)
                 colorHeaderBg = UIColor(hex: result.headerColorHex)
@@ -211,6 +215,12 @@ public final class Tyrads {
             }
 
             lastLoginError = nil
+            
+            if isAccessBlocked {
+                resumeWaiters(result: true)
+                return isLoginSuccessful
+            }
+
             track(TyradsActivity.initialized)
             print("[TyradsSDK] Login successful. token=\(session.token.prefix(20))...")
 
@@ -248,6 +258,7 @@ public final class Tyrads {
     public func logoutUser() {
         precondition(isInitCalled, "initialize() must be called before logoutUser().")
         session.clear()
+        isAccessBlocked = false
         continuationLock.withLock {
             _isLoginSuccessful = false
             _initializationCompleted = false
@@ -282,7 +293,7 @@ public final class Tyrads {
 
         if effectiveLaunchMode == .externalBrowser {
             await UIApplication.shared.open(webURL)
-            track(TyradsActivity.opened)
+            if !isAccessBlocked { track(TyradsActivity.opened) }
             return
         }
 
@@ -294,7 +305,7 @@ public final class Tyrads {
             let presenter = viewController ?? topViewController()
             presenter?.present(nav, animated: true)
         }
-        track(TyradsActivity.opened)
+        if !isAccessBlocked { track(TyradsActivity.opened) }
     }
 
     // MARK: - Language
