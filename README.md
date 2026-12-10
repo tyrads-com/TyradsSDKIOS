@@ -22,7 +22,7 @@ Or add directly to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/tyrads-com/TyradsSDKIOS.git", from: "4.0.0")
+    .package(url: "https://github.com/tyrads-com/TyradsSDKIOS.git", from: "4.0.1")
 ]
 ```
 

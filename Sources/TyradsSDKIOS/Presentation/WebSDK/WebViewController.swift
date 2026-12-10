@@ -168,7 +168,13 @@ final class TyradsWebViewController: UIViewController, WKScriptMessageHandler {
 extension TyradsWebViewController: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = navigationAction.request.url {
-            webView.load(URLRequest(url: url))
+            // A blocked user only sees the blocked page; any link it opens in a
+            // new window (e.g. the FAQ) goes to the external browser, not here.
+            if Tyrads.instance.isAccessBlocked {
+                UIApplication.shared.open(url)
+            } else {
+                webView.load(URLRequest(url: url))
+            }
         }
         return nil
     }
@@ -186,6 +192,13 @@ extension TyradsWebViewController: WKNavigationDelegate {
             return
         }
         if url.scheme != "https" && url.scheme != "http" {
+            UIApplication.shared.open(url)
+            decisionHandler(.cancel)
+            return
+        }
+        // On the blocked page the only interactive link is the FAQ — open any
+        // user-tapped link in the external browser instead of this webview.
+        if Tyrads.instance.isAccessBlocked, navigationAction.navigationType == .linkActivated {
             UIApplication.shared.open(url)
             decisionHandler(.cancel)
             return

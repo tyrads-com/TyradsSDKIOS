@@ -41,6 +41,22 @@ struct TyradsAccountInfo: Codable {
     let publisherUserId: String
 }
 
+// MARK: - Blocked response
+
+/// Shape of a 403 "blocked" initialize response. Unlike the success body it
+/// omits `accountInfo`/`appInfo`, but it still carries a usable `token`.
+struct TyradsBlockedResponse: Decodable {
+    let code: Int?
+    let errorCode: String?
+    let data: BlockedData
+
+    struct BlockedData: Decodable {
+        let accessStatus: String?
+        let messageKey: String?
+        let token: String?
+    }
+}
+
 struct TyradsAppInfo: Codable {
     let headerColor: String
     let mainColor: String

@@ -9,6 +9,7 @@ public struct TyradsLoginResult {
     public let mainColorHex: String
     public let headerColorHex: String
     public let premiumColorHex: String
+    public let accessBlocked: Bool
 }
 
 protocol TyradsAuthRepository {

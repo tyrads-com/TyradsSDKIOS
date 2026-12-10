@@ -2,7 +2,7 @@ import UIKit
 
 public enum TyradsSDKConfig {
     static let apiVersion = "4.0"
-    static let sdkVersion = "4.0.0"
+    static let sdkVersion = "4.0.1"
     static let sdkPlatform = "Swift"
     static let baseURL = "https://api.tyrads.com/v\(apiVersion)/"
     static let privacyPolicyURL = "https://tyrads.com/tyrsdk-privacy-policy/"
